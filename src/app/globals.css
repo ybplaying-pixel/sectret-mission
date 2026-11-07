@@ -1,26 +1,93 @@
 @import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/manrope";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #070b1a;
+  --color-deck: #10172f;
+  --color-deck-2: #161f3d;
+  --color-seam: #242e55;
+  --color-volt: #9d6bff;
+  --color-volt-deep: #6d3cf0;
+  --color-pulse: #3d7bff;
+  --color-text: #eaedff;
+  --color-fog: #8b94bc;
+  --color-mint: #2ee6a6;
+  --color-flare: #ff4d6d;
+  --color-amber: #ffc24b;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-scan: scan 2.4s ease-in-out infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+
+  @keyframes scan {
+    0%, 100% { transform: translateY(-120%); }
+    50% { transform: translateY(120%); }
+  }
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
   }
 }
 
+:root {
+  color-scheme: dark;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 40rem at 110% -10%, rgb(109 60 240 / 0.18), transparent 60%),
+    radial-gradient(50rem 36rem at -20% 110%, rgb(61 123 255 / 0.14), transparent 60%),
+    var(--color-ink);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(157 107 255 / 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* The brand gradient, used sparingly */
+.text-gradient {
+  background: linear-gradient(100deg, #c4a6ff 0%, var(--color-volt) 40%, var(--color-pulse) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-volt {
+  box-shadow: 0 0 0 1px rgb(157 107 255 / 0.45), 0 10px 40px -10px rgb(157 107 255 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,103 +1,68 @@
-import Image from "next/image";
+import { Martini, PartyPopper, Search, Users } from "lucide-react";
+import Link from "next/link";
+import { Shell } from "@/components/brand";
+import { MissionSeal } from "@/components/MissionSeal";
+import { ButtonLink } from "@/components/ui";
+
+const steps = [
+  { icon: Users, title: "Everyone joins on their phone", text: "Scan the QR code or type the six-letter code." },
+  { icon: Search, title: "Pull off your secret mission", text: "Act normal. Get someone to say a word, swap seats, start a toast." },
+  { icon: PartyPopper, title: "Accuse, deceive, reveal", text: "Catch the others in the act. At the end, see what everyone was up to." },
+];
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <Shell header={<Link href="/profile" className="text-sm font-semibold text-fog hover:text-text">My stats</Link>}>
+      <section className="pt-6">
+        <h1 className="font-display text-[2.6rem] leading-[1.02] font-bold tracking-tight">
+          Everyone has a secret. Yours is in here.
+        </h1>
+        <p className="mt-4 max-w-sm text-lg text-fog">
+          A party game for friends. Complete your mission without getting caught, and figure out what everyone else is plotting.
+        </p>
+      </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      <MissionSeal className="mt-8" label="Press and hold to peek at an example mission">
+        <p className="text-sm font-semibold text-volt">Your mission</p>
+        <p className="mt-2 font-display text-2xl font-bold">The Lighthouse</p>
+        <p className="mt-2 text-text/90">Say the word “lighthouse” three times tonight, naturally. Nobody may call you out on it.</p>
+        <p className="mt-4 text-sm text-fog">+100 XP if you pull it off</p>
+      </MissionSeal>
+
+      <div className="mt-8 grid gap-3">
+        <ButtonLink href="/create">Create a game</ButtonLink>
+        <ButtonLink href="/join" variant="secondary">Join a game</ButtonLink>
+      </div>
+
+      <section className="mt-12" aria-labelledby="how">
+        <h2 id="how" className="font-display text-xl font-semibold">How it works</h2>
+        <ol className="mt-5 space-y-5">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-deck-2 font-display text-sm font-bold text-volt ring-1 ring-seam">
+                {i + 1}
+              </span>
+              <div>
+                <p className="font-semibold">{s.title}</p>
+                <p className="text-fog">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-12 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-3xl bg-deck/70 p-5 ring-1 ring-seam">
+          <PartyPopper className="size-6 text-volt" aria-hidden />
+          <p className="mt-3 font-semibold">Party mode</p>
+          <p className="mt-1 text-sm text-fog">3 to 20 players. Everyone gets missions for the whole evening and two accusations to spend.</p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <div className="rounded-3xl bg-deck/70 p-5 ring-1 ring-seam">
+          <Martini className="size-6 text-pulse" aria-hidden />
+          <p className="mt-3 font-semibold">Quick rounds</p>
+          <p className="mt-1 text-sm text-fog">3 to 8 players. Each round one of you might be the agent, or a decoy, or nobody at all. Optional drinking rules.</p>
+        </div>
+      </section>
+    </Shell>
   );
 }
