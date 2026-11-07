@@ -1,9 +1,19 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from "./config";
 import { friendlyError } from "./errors";
 
 let client: SupabaseClient | null = null;
+
+function isValidUrl(u: string) {
+  try {
+    const p = new URL(u);
+    return (p.protocol === "https:" || p.protocol === "http:") && !/\s/.test(u);
+  } catch {
+    return false;
+  }
+}
 
 /** Forgive common copy-paste slips in env values: spaces, quotes, missing https://. */
 function clean(v: string | undefined) {
@@ -23,8 +33,10 @@ function normalizeUrl(v: string | undefined) {
 
 export function supabase(): SupabaseClient {
   if (client) return client;
-  const url = normalizeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const key = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const envUrl = normalizeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const envKey = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const url = envUrl && isValidUrl(envUrl) ? envUrl : DEFAULT_SUPABASE_URL;
+  const key = envKey && /^(eyJ|sb_publishable_)/.test(envKey) ? envKey : DEFAULT_SUPABASE_KEY;
   if (!url || !key) {
     throw new Error(
       "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see README).",
