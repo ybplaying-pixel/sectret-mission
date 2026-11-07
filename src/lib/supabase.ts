@@ -5,10 +5,26 @@ import { friendlyError } from "./errors";
 
 let client: SupabaseClient | null = null;
 
+/** Forgive common copy-paste slips in env values: spaces, quotes, missing https://. */
+function clean(v: string | undefined) {
+  return v?.trim().replace(/^["']+|["']+$/g, "").trim() || undefined;
+}
+
+function normalizeUrl(v: string | undefined) {
+  let u = clean(v);
+  if (!u) return u;
+  if (/^[a-z0-9]{20}$/.test(u)) u = `${u}.supabase.co`; // bare project ref
+  if (!/^https?:\/\//i.test(u)) u = `https://${u}`;
+  // dashboard link (supabase.com/dashboard/project/<ref>) -> API URL
+  const dash = /supabase\.com\/dashboard\/project\/([a-z0-9]{20})/.exec(u);
+  if (dash) u = `https://${dash[1]}.supabase.co`;
+  return u.replace(/\/(rest\/v1)?\/*$/, "");
+}
+
 export function supabase(): SupabaseClient {
   if (client) return client;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = normalizeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !key) {
     throw new Error(
       "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see README).",
