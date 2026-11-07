@@ -172,7 +172,7 @@ export function EndGameButton({ game }: { game: GameHook }) {
         }
       }}
     >
-      <Flag className="size-4" aria-hidden /> End game
+      <Flag className="size-4" aria-hidden /> <span className="whitespace-nowrap">End game</span>
     </Button>
   );
 }

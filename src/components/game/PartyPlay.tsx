@@ -45,9 +45,10 @@ export function PartyPlay({ game }: { game: GameHook }) {
 
   return (
     <Shell
+      compact
       header={
         <div className="flex items-center gap-2">
-          <Badge tone="volt" className="text-sm"><Trophy className="size-3.5" aria-hidden /> {s.me.xp} XP</Badge>
+          <Badge tone="volt" className="text-sm whitespace-nowrap"><Trophy className="size-3.5" aria-hidden /> {s.me.xp} XP</Badge>
           <EndGameButton game={game} />
         </div>
       }

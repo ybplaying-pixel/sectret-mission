@@ -52,7 +52,7 @@ function buildSlides(w: Wrapped): Slide[] {
         <Mark size={56} />
         <p className="mt-8 text-lg text-white/70">{w.game.title}</p>
         <h1 className="mt-2 font-display text-5xl leading-[1.02] font-bold">Here's what really happened.</h1>
-        <p className="mt-6 text-xl text-white/80">{P.length} agents. {minutes} minutes. Not one of them was acting normal.</p>
+        <p className="mt-6 text-xl text-white/80">{P.length} agents. {minutes} {minutes === 1 ? "minute" : "minutes"}. Not one of them was acting normal.</p>
       </>
     ),
   });

@@ -42,9 +42,10 @@ export function QuickPlay({ game }: { game: GameHook }) {
 
   return (
     <Shell
+      compact
       header={
         <div className="flex items-center gap-2">
-          <Badge tone="volt" className="text-sm"><Trophy className="size-3.5" aria-hidden /> {s.me.xp} XP</Badge>
+          <Badge tone="volt" className="text-sm whitespace-nowrap"><Trophy className="size-3.5" aria-hidden /> {s.me.xp} XP</Badge>
           <EndGameButton game={game} />
         </div>
       }
@@ -77,7 +78,7 @@ export function QuickPlay({ game }: { game: GameHook }) {
               transition={{ type: "spring", damping: 18 }} style={{ transformPerspective: 900 }}>
               {/* Same label and shape for every role, so a glance at someone's screen gives nothing away */}
               <MissionSeal label="Press and hold to see your role this round">
-                <div className="min-h-[19rem]">
+                <div className="min-h-[25rem]">
                 {r.my_role === "holder" && !m && !r.completed && (
                   <>
                     <p className="text-sm font-semibold text-volt">You're the agent this round</p>

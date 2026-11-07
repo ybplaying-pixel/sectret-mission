@@ -46,16 +46,18 @@ export function MissionSeal({
         )}
         style={{ WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
       >
+        {/* Hidden (not just blurred) while sealed: blur alone leaves big titles legible. */}
         <motion.div
-          animate={{ filter: open ? "blur(0px)" : "blur(14px)", opacity: open ? 1 : 0.35 }}
-          transition={{ duration: 0.18 }}
+          animate={{ opacity: open ? 1 : 0 }}
+          transition={{ duration: 0.15 }}
           aria-hidden={!open}
+          className={cn(!open && "invisible")}
         >
           {children}
         </motion.div>
 
         {!open && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-deck/40 text-center">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 overflow-hidden text-center">
             <div className="pointer-events-none absolute inset-x-0 h-24 animate-scan bg-gradient-to-b from-transparent via-volt/15 to-transparent" />
             <Fingerprint className="size-12 text-volt" strokeWidth={1.5} aria-hidden />
             <p className="max-w-[16rem] text-sm font-semibold text-text">{label}</p>

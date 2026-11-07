@@ -21,23 +21,23 @@ export function Mark({ size = 36 }: { size?: number }) {
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, compact }: { className?: string; compact?: boolean }) {
   return (
-    <Link href="/" className={cn("inline-flex items-center gap-2.5", className)} aria-label="Secret Mission home">
+    <Link href="/" className={cn("inline-flex shrink-0 items-center gap-2.5", className)} aria-label="Secret Mission home">
       <Mark size={30} />
-      <span className="font-display text-[15px] font-semibold tracking-tight">Secret Mission</span>
+      {!compact && <span className="font-display text-[15px] font-semibold whitespace-nowrap tracking-tight">Secret Mission</span>}
     </Link>
   );
 }
 
-/** Mobile-first page column. */
+/** Mobile-first page column. `compact` shows only the mark (for busy in-game headers). */
 export function Shell({
-  children, header, className, wide,
-}: { children: ReactNode; header?: ReactNode; className?: string; wide?: boolean }) {
+  children, header, className, wide, compact,
+}: { children: ReactNode; header?: ReactNode; className?: string; wide?: boolean; compact?: boolean }) {
   return (
     <div className={cn("safe-top mx-auto flex min-h-dvh w-full flex-col px-4", wide ? "max-w-3xl" : "max-w-lg", className)}>
       <header className="flex h-14 items-center justify-between gap-3">
-        <Wordmark />
+        <Wordmark compact={compact} />
         {header}
       </header>
       <main className="flex flex-1 flex-col pb-8">{children}</main>
