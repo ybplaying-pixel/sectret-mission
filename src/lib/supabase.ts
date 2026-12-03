@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from "./config";
 import { friendlyError } from "./errors";
+import { tr } from "./i18n";
 
 let client: SupabaseClient | null = null;
 
@@ -62,8 +63,8 @@ export function ensureSession(): Promise<string> {
       if (error || !signed.user) {
         throw new Error(
           error?.message?.includes("Anonymous sign-ins are disabled")
-            ? "Anonymous sign-ins are disabled in Supabase. Enable them under Authentication → Sign In / Providers."
-            : "Could not connect. Check your internet connection and try again.",
+            ? tr("Anonymous sign-ins are disabled in Supabase. Enable them under Authentication → Sign In / Providers.")
+            : tr("Could not connect. Check your internet connection and try again."),
         );
       }
       return signed.user.id;

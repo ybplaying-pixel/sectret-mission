@@ -9,9 +9,11 @@ import { cn } from "@/lib/cn";
 import { loadName, saveName } from "@/lib/local";
 import { call } from "@/lib/supabase";
 import type { GameMode } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 
 export default function CreatePage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<GameMode>("party");
@@ -31,29 +33,29 @@ export default function CreatePage() {
       saveName(name.trim());
       router.push(`/game/${r.game_id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the game.");
+      setError(err instanceof Error ? err.message : t("Could not create the game."));
       setBusy(false);
     }
   }
 
   const modes = [
-    { id: "party" as const, icon: PartyPopper, title: "Party mode", text: "Everyone has a mission all evening. Best with 4 or more." },
-    { id: "quick" as const, icon: Martini, title: "Quick rounds", text: "Short rounds, one secret agent at a time. Built for 3 to 6." },
+    { id: "party" as const, icon: PartyPopper, title: t("Party mode"), text: t("Everyone has a mission all evening. Best with 4 or more.") },
+    { id: "quick" as const, icon: Martini, title: t("Quick rounds"), text: t("Short rounds, one secret agent at a time. Built for 3 to 6.") },
   ];
 
   return (
     <Shell>
-      <h1 className="mt-4 font-display text-3xl font-bold">Create a game</h1>
-      <p className="mt-2 text-fog">You'll be the host, and you play along with your own mission.</p>
+      <h1 className="mt-4 font-display text-3xl font-bold">{t("Create a game")}</h1>
+      <p className="mt-2 text-fog">{t("You'll be the host, and you play along with your own mission.")}</p>
 
       <form onSubmit={submit} className="mt-8 space-y-6">
-        <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={24}
-          autoComplete="nickname" placeholder="e.g. Sam" required />
-        <Field label="Game title" hint="Optional. Shown in the lobby and the final reveal." value={title}
-          onChange={(e) => setTitle(e.target.value)} maxLength={40} placeholder="Saturday at Noor's" />
+        <Field label={t("Your name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={24}
+          autoComplete="nickname" placeholder={t("e.g. Sam")} required />
+        <Field label={t("Game title")} hint={t("Optional. Shown in the lobby and the final reveal.")} value={title}
+          onChange={(e) => setTitle(e.target.value)} maxLength={40} placeholder={t("Saturday at Noor's")} />
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Game mode</legend>
+          <legend className="mb-2 text-sm font-semibold">{t("Game mode")}</legend>
           <div className="grid gap-3">
             {modes.map((m) => (
               <button
@@ -77,7 +79,7 @@ export default function CreatePage() {
         </fieldset>
 
         {error && <p className="rounded-2xl bg-flare/10 p-3 text-sm text-flare ring-1 ring-flare/30" role="alert">{error}</p>}
-        <Button type="submit" className="w-full" loading={busy} disabled={!name.trim()}>Create game</Button>
+        <Button type="submit" className="w-full" loading={busy} disabled={!name.trim()}>{t("Create game")}</Button>
       </form>
     </Shell>
   );

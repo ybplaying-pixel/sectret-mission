@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+
 const MESSAGES: Record<string, string> = {
   not_authenticated: "Your session expired. Reload the page to continue.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
@@ -43,10 +45,11 @@ const MESSAGES: Record<string, string> = {
   game_not_ended: "The reveal unlocks when the game ends.",
   not_admin: "Only mission admins can open this page.",
   invalid_pair: "Pick two different missions for a duo pair.",
+  invalid_guess: "Write down what you think their mission is (up to 200 characters).",
 };
 
 export function friendlyError(code: string, raw?: string): string {
-  if (MESSAGES[code]) return MESSAGES[code];
-  if (raw && /fetch|network/i.test(raw)) return "Can't reach the server. Check your connection and try again.";
-  return "Something went wrong. Try again.";
+  if (MESSAGES[code]) return tr(MESSAGES[code]);
+  if (raw && /fetch|network/i.test(raw)) return tr("Can't reach the server. Check your connection and try again.");
+  return tr("Something went wrong. Try again.");
 }

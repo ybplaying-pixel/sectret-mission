@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CheckCircle2, Clock, Crosshair, Hourglass, ShieldAlert, Trophy } from "lucide-react";
+import { CheckCircle2, Clock, Crosshair, Hourglass, Trophy } from "lucide-react";
 import { useState } from "react";
 import { Shell } from "@/components/brand";
 import { MissionSeal } from "@/components/MissionSeal";
@@ -9,13 +9,15 @@ import { Badge, Button, Panel, Sheet, formatDuration, useTicker, useToast } from
 import { cn } from "@/lib/cn";
 import { CATEGORY_LABEL } from "@/lib/types";
 import type { GameHook } from "./hook";
-import { AccuseSheet, Countdown, DifficultyBadge, EndGameButton, Logbook, Tabs } from "./shared";
+import { AccuseSheet, Countdown, DifficultyBadge, EndGameButton, IncomingAccusations, Logbook, Tabs } from "./shared";
+import { useI18n } from "@/lib/i18n";
 
 type Tab = "mission" | "accuse" | "log";
 
 export function PartyPlay({ game }: { game: GameHook }) {
   const s = game.state!;
   const toast = useToast();
+  const { t, mission } = useI18n();
   const [tab, setTab] = useState<Tab>("mission");
   const [accuseOpen, setAccuseOpen] = useState(false);
   const [confirmDone, setConfirmDone] = useState(false);
@@ -23,6 +25,7 @@ export function PartyPlay({ game }: { game: GameHook }) {
   useTicker(1000);
 
   const m = s.my_mission;
+  const mt = m ? mission(m) : null;
   const pending = s.my_accusations.find((a) => a.status === "pending");
   const targets = s.participants.filter((p) => !p.is_me && p.status === "active");
   const canCompleteIn = m ? (new Date(m.can_complete_at).getTime() - game.now()) / 1000 : 0;
@@ -35,7 +38,7 @@ export function PartyPlay({ game }: { game: GameHook }) {
       await game.act(fn, args);
       if (ok) toast(ok, "good");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "That didn't work.", "bad");
+      toast(e instanceof Error ? e.message : t("That didn't work."), "bad");
     } finally {
       setBusy(null);
     }
@@ -56,57 +59,34 @@ export function PartyPlay({ game }: { game: GameHook }) {
       {/* status strip */}
       <div className="mt-1 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-deck/70 px-2 py-2.5 ring-1 ring-seam">
-          <p className="text-xs text-fog">Mission</p>
+          <p className="text-xs text-fog">{t("Mission")}</p>
           <p className="font-display text-lg font-semibold tabular-nums">{missionNumber}/{s.me.slots}</p>
         </div>
         <div className="rounded-2xl bg-deck/70 px-2 py-2.5 ring-1 ring-seam">
-          <p className="text-xs text-fog">Accusations</p>
-          <p className="flex h-7 items-center justify-center gap-1.5" aria-label={`${s.me.accusations_left} of 2 left`}>
+          <p className="text-xs text-fog">{t("Accusations")}</p>
+          <p className="flex h-7 items-center justify-center gap-1.5" aria-label={t("{n} of 2 left", { n: s.me.accusations_left })}>
             {[0, 1].map((i) => (
               <span key={i} className={cn("size-3 rounded-full", i < s.me.accusations_left ? "bg-flare" : "bg-seam")} />
             ))}
           </p>
         </div>
         <div className="rounded-2xl bg-deck/70 px-2 py-2.5 ring-1 ring-seam">
-          <p className="text-xs text-fog">{s.game.ends_at ? "Time left" : "Time"}</p>
+          <p className="text-xs text-fog">{s.game.ends_at ? t("Time left") : t("Time")}</p>
           <p className="font-display text-lg font-semibold">
-            {s.game.ends_at ? <Countdown to={s.game.ends_at} now={game.now} /> : "Open"}
+            {s.game.ends_at ? <Countdown to={s.game.ends_at} now={game.now} /> : t("Open")}
           </p>
         </div>
       </div>
 
-      {/* incoming accusations: answer honestly */}
-      {s.incoming_accusations.map((a) => (
-        <motion.div key={a.id} initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-          className="mt-4 rounded-3xl bg-flare/10 p-5 ring-1 ring-flare/50">
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 size-6 shrink-0 text-flare" aria-hidden />
-            <div>
-              <p className="font-display text-lg font-semibold">{a.by} is accusing you</p>
-              <p className="mt-1 text-sm text-text/80">Did {a.by} guess your current mission? Be honest. It all comes out in the reveal.</p>
-            </div>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Button variant="danger" size="md" loading={busy === `yes-${a.id}`}
-              onClick={() => confirm(`Admit that ${a.by} found you out? Your mission will be revealed to them.`) &&
-                run(`yes-${a.id}`, "respond_accusation", { p_accusation: a.id, p_correct: true })}>
-              They got me
-            </Button>
-            <Button variant="success" size="md" loading={busy === `no-${a.id}`}
-              onClick={() => run(`no-${a.id}`, "respond_accusation", { p_accusation: a.id, p_correct: false }, "Phew. Your secret is safe.")}>
-              Wrong guess
-            </Button>
-          </div>
-        </motion.div>
-      ))}
+      <IncomingAccusations game={game} />
 
       <div className="mt-5">
         <Tabs<Tab>
           value={tab} onChange={setTab}
           tabs={[
-            { id: "mission", label: "Mission" },
-            { id: "accuse", label: "Accuse", badge: pending ? 1 : 0 },
-            { id: "log", label: "Logbook" },
+            { id: "mission", label: t("Mission") },
+            { id: "accuse", label: t("Accuse"), badge: pending ? 1 : 0 },
+            { id: "log", label: t("Logbook") },
           ]}
         />
       </div>
@@ -119,15 +99,15 @@ export function PartyPlay({ game }: { game: GameHook }) {
               <MissionSeal>
                 <div className="flex flex-wrap items-center gap-2">
                   <DifficultyBadge d={m.difficulty} />
-                  <Badge>{CATEGORY_LABEL[m.category]}</Badge>
+                  <Badge>{t(CATEGORY_LABEL[m.category])}</Badge>
                   <Badge tone="volt">+{m.xp_reward} XP</Badge>
                 </div>
-                <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold">{m.title}</h1>
-                <p className="mt-3 text-lg leading-relaxed text-text/90">{m.description}</p>
+                <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold">{mt?.title}</h1>
+                <p className="mt-3 text-lg leading-relaxed text-text/90">{mt?.description}</p>
                 {m.instructions && <p className="mt-3 text-sm text-fog">{m.instructions}</p>}
                 {m.completion_criteria && (
                   <p className="mt-3 rounded-xl bg-ink/50 p-3 text-sm text-text/80">
-                    <span className="font-semibold">Done when: </span>{m.completion_criteria}
+                    <span className="font-semibold">{t("Done when:")} </span>{m.completion_criteria}
                   </p>
                 )}
               </MissionSeal>
@@ -135,21 +115,21 @@ export function PartyPlay({ game }: { game: GameHook }) {
                 disabled={canCompleteIn > 0}
                 onClick={() => setConfirmDone(true)}>
                 {canCompleteIn > 0
-                  ? <><Clock className="size-4" aria-hidden /> Available in {formatDuration(canCompleteIn)}</>
-                  : <><CheckCircle2 className="size-5" aria-hidden /> I completed my mission</>}
+                  ? <><Clock className="size-4" aria-hidden /> {t("Available in {time}", { time: formatDuration(canCompleteIn) })}</>
+                  : <><CheckCircle2 className="size-5" aria-hidden /> {t("I completed my mission")}</>}
               </Button>
               <p className="mt-2 text-center text-sm text-fog">
-                {m.source === "discovery" ? "Fresh mission after being caught. Stay sharp." : "Act normal. Nobody should notice a thing."}
+                {m.source === "discovery" ? t("Fresh mission after being caught. Stay sharp.") : t("Act normal. Nobody should notice a thing.")}
               </p>
             </motion.div>
           ) : (
             <Panel className="text-center">
               <Trophy className="mx-auto size-10 text-volt" aria-hidden />
               <p className="mt-3 font-display text-lg font-semibold">
-                {s.me.completed + s.me.discovered >= s.me.slots ? "All your missions are done" : "No active mission"}
+                {s.me.completed + s.me.discovered >= s.me.slots ? t("All your missions are done") : t("No active mission")}
               </p>
               <p className="mt-1 text-fog">
-                {s.me.completed} completed, {s.me.discovered} discovered. Keep watching the others and use your accusations wisely.
+                {t("{done} completed, {caught} discovered. Keep watching the others and use your accusations wisely.", { done: s.me.completed, caught: s.me.discovered })}
               </p>
             </Panel>
           )
@@ -158,19 +138,18 @@ export function PartyPlay({ game }: { game: GameHook }) {
         {tab === "accuse" && (
           <div className="space-y-4">
             <Panel>
-              <p className="font-display text-lg font-semibold">Caught someone in the act?</p>
+              <p className="font-display text-lg font-semibold">{t("Caught someone in the act?")}</p>
               <p className="mt-1 text-fog">
-                Tell them out loud what you think their mission is, then accuse them here. They confirm on their phone whether you're right.
-                Correct guesses earn 75 XP.
+                {t("Pick a player and write down what you think their mission is. They see your guess and confirm on their phone whether you're right. Correct guesses earn 75 XP.")}
               </p>
               <Button variant="danger" className="mt-4 w-full"
                 disabled={s.me.accusations_left <= 0 || !!pending || cooldownLeft > 0}
                 onClick={() => setAccuseOpen(true)}>
                 <Crosshair className="size-5" aria-hidden />
-                {s.me.accusations_left <= 0 ? "No accusations left"
-                  : pending ? "Waiting for an answer"
-                  : cooldownLeft > 0 ? `Wait ${Math.ceil(cooldownLeft)}s`
-                  : `Accuse someone (${s.me.accusations_left} left)`}
+                {s.me.accusations_left <= 0 ? t("No accusations left")
+                  : pending ? t("Waiting for an answer")
+                  : cooldownLeft > 0 ? t("Wait {n}s", { n: Math.ceil(cooldownLeft) })
+                  : t("Accuse someone ({n} left)", { n: s.me.accusations_left })}
               </Button>
             </Panel>
 
@@ -178,11 +157,12 @@ export function PartyPlay({ game }: { game: GameHook }) {
               <Panel className="ring-amber/50">
                 <div className="flex items-center gap-3">
                   <Hourglass className="size-5 animate-pulse text-amber" aria-hidden />
-                  <p className="flex-1">Waiting for <span className="font-semibold">{pending.accused}</span> to answer…</p>
+                  <p className="flex-1">{t("Waiting for {name} to answer…", { name: pending.accused })}</p>
                 </div>
+                {pending.guess && <p className="mt-2 text-sm text-text/80">{t("Your guess:")} “{pending.guess}”</p>}
                 <Button variant="ghost" size="md" className="mt-3 w-full" loading={busy === "cancel"}
-                  onClick={() => run("cancel", "cancel_accusation", { p_accusation: pending.id }, "Accusation withdrawn. You got your attempt back.")}>
-                  Withdraw accusation
+                  onClick={() => run("cancel", "cancel_accusation", { p_accusation: pending.id }, t("Accusation withdrawn. You got your attempt back."))}>
+                  {t("Withdraw accusation")}
                 </Button>
               </Panel>
             )}
@@ -191,14 +171,15 @@ export function PartyPlay({ game }: { game: GameHook }) {
               <div key={a.id} className={cn("rounded-2xl p-4 ring-1",
                 a.status === "correct" ? "bg-mint/10 ring-mint/40" : "bg-deck/70 ring-seam")}>
                 <p className="font-semibold">
-                  {a.status === "correct" && `You caught ${a.accused}`}
-                  {a.status === "incorrect" && `${a.accused}: wrong guess`}
-                  {a.status === "cancelled" && `Withdrawn: ${a.accused}`}
-                  {a.status === "expired" && `Unanswered: ${a.accused}`}
+                  {a.status === "correct" && t("You caught {name}", { name: a.accused })}
+                  {a.status === "incorrect" && t("{name}: wrong guess", { name: a.accused })}
+                  {a.status === "cancelled" && t("Withdrawn: {name}", { name: a.accused })}
+                  {a.status === "expired" && t("Unanswered: {name}", { name: a.accused })}
                 </p>
+                {a.guess && <p className="mt-1 text-sm text-fog">{t("Your guess:")} “{a.guess}”</p>}
                 {a.revealed_mission && (
                   <p className="mt-1 text-sm text-text/80">
-                    Their mission was <span className="font-semibold">“{a.revealed_mission.title}”</span>: {a.revealed_mission.description}
+                    {t("Their mission was")} <span className="font-semibold">“{mission(a.revealed_mission).title}”</span>: {mission(a.revealed_mission).description}
                   </p>
                 )}
               </div>
@@ -213,26 +194,27 @@ export function PartyPlay({ game }: { game: GameHook }) {
         open={accuseOpen}
         onClose={() => setAccuseOpen(false)}
         players={targets}
-        title="Who's on a mission?"
-        intro="Say your guess out loud first. Once you accuse, it uses one of your two attempts."
-        confirmLabel="Accuse"
-        onConfirm={async (p) => {
-          await game.act("accuse", { p_game: s.game.id, p_accused: p.id });
-          toast(`Accusation sent to ${p.display_name}.`, "info");
+        title={t("Who's on a mission?")}
+        intro={t("Pick a player and write down what you think their mission is. Each accusation uses one of your two attempts.")}
+        confirmLabel={t("Accuse")}
+        withGuess
+        onConfirm={async (p, guess) => {
+          await game.act("accuse", { p_game: s.game.id, p_accused: p.id, p_guess: guess });
+          toast(t("Accusation sent to {name}.", { name: p.display_name }), "info");
           setTab("accuse");
         }}
       />
 
-      <Sheet open={confirmDone} onClose={() => setConfirmDone(false)} title="Mission completed?">
-        <p className="text-fog">Only confirm if you really pulled it off. Everyone sees what you did in the final reveal.</p>
-        {m && <p className="mt-3 font-semibold">“{m.title}”</p>}
+      <Sheet open={confirmDone} onClose={() => setConfirmDone(false)} title={t("Mission completed?")}>
+        <p className="text-fog">{t("Only confirm if you really pulled it off. Everyone sees what you did in the final reveal.")}</p>
+        {mt && <p className="mt-3 font-semibold">“{mt.title}”</p>}
         <Button className="mt-5 w-full" variant="success" loading={busy === "done"}
           onClick={async () => {
             if (!m) return;
-            await run("done", "complete_mission", { p_assignment: m.assignment_id }, `Mission complete! +${m.xp_reward} XP`);
+            await run("done", "complete_mission", { p_assignment: m.assignment_id }, t("Mission complete! +{xp} XP", { xp: m.xp_reward }));
             setConfirmDone(false);
           }}>
-          Yes, I did it
+          {t("Yes, I did it")}
         </Button>
       </Sheet>
     </Shell>

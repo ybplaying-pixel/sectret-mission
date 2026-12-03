@@ -97,6 +97,7 @@ export interface RoundInfo {
   ends_at: string;
   my_role: RoundRole;
   my_vote: string | null;
+  my_accusation: { id: string; accused_id: string; status: AccusationStatus; guess: string | null } | null;
   completed: boolean;
   offers: Offer[] | null;
 }
@@ -120,6 +121,8 @@ export interface LastRound {
 export interface IncomingAccusation {
   id: string;
   by: string;
+  guess: string | null;
+  round_id: string | null;
   created_at: string;
 }
 
@@ -128,6 +131,7 @@ export interface MyAccusation {
   accused_id: string;
   accused: string;
   status: AccusationStatus;
+  guess: string | null;
   created_at: string;
   resolved_at: string | null;
   revealed_mission: { title: string; description: string } | null;
@@ -188,7 +192,7 @@ export interface Wrapped {
   game: { id: string; title: string; code: string; mode: GameMode; started_at: string; ended_at: string; drinks_enabled: boolean };
   players: WrappedPlayer[];
   duos: { title: string; bonus_awarded: boolean; a: { name: string; mission: string }; b: { name: string; mission: string } }[];
-  accusations: { accuser: string; accused: string; status: "correct" | "incorrect"; hit_decoy: boolean; created_at: string; round: number | null }[];
+  accusations: { accuser: string; accused: string; status: "correct" | "incorrect"; guess: string | null; hit_decoy: boolean; created_at: string; round: number | null }[];
   rounds: { number: number; outcome: RoundOutcome }[];
   totals: {
     missions_completed: number;

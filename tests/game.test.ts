@@ -285,7 +285,7 @@ describe("accusations (party)", () => {
     const g = await started();
     const [accuser, accused, bystander] = g.players;
     const before = await state(accused, g.gameId);
-    const { accusation_id } = await rpc(accuser, "accuse", [g.gameId, g.pids[1]]);
+    const { accusation_id } = await rpc(accuser, "accuse", [g.gameId, g.pids[1], "a guess"]);
 
     const accusedState = await state(accused, g.gameId);
     expect(accusedState.incoming_accusations).toHaveLength(1);
@@ -306,10 +306,35 @@ describe("accusations (party)", () => {
     expect(JSON.stringify(c)).not.toContain(before.my_mission.title);
   });
 
+  it("accusations need a written guess that only accuser and accused see before the end", async () => {
+    const g = await started();
+    const [accuser, accused, bystander] = g.players;
+    await expectSmError(rpc(accuser, "accuse", [g.gameId, g.pids[1]]), "invalid_guess");
+    await expectSmError(rpc(accuser, "accuse", [g.gameId, g.pids[1], "   "]), "invalid_guess");
+    await expectSmError(rpc(accuser, "accuse", [g.gameId, g.pids[1], "x".repeat(201)]), "invalid_guess");
+    // a rejected guess costs no attempt
+    expect((await state(accuser, g.gameId)).me.accusations_left).toBe(2);
+
+    const guess = "You have to get someone to sing";
+    const { accusation_id } = await rpc(accuser, "accuse", [g.gameId, g.pids[1], `  ${guess} `]);
+    const b = await state(accused, g.gameId);
+    expect(b.incoming_accusations[0].guess).toBe(guess);
+    const a = await state(accuser, g.gameId);
+    expect(a.my_accusations[0].guess).toBe(guess);
+    expect(JSON.stringify(await state(bystander, g.gameId))).not.toContain(guess);
+    // row-level security: the bystander can't read the accusation row at all
+    expect(await asUser(bystander, "select guess from public.accusations where id = $1", [accusation_id])).toHaveLength(0);
+
+    await rpc(accused, "respond_accusation", [accusation_id, false]);
+    await rpc(g.host, "end_game", [g.gameId]);
+    const w = await rpc(bystander, "get_wrapped", [g.gameId]);
+    expect(w.accusations[0].guess).toBe(guess);
+  });
+
   it("incorrect accusation: no XP, attempt consumed, mission stays secret", async () => {
     const g = await started();
     const before = await state(g.players[1], g.gameId);
-    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1]]);
+    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1], "a guess"]);
     await rpc(g.players[1], "respond_accusation", [accusation_id, false]);
     const a = await state(g.players[0], g.gameId);
     expect(a.me.xp).toBe(0);
@@ -323,18 +348,18 @@ describe("accusations (party)", () => {
   it("enforces limits: no self-accusation, one pending at a time, two per game", async () => {
     const g = await started();
     const me = g.players[0];
-    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[0]]), "cannot_accuse_self");
-    const a1 = await rpc(me, "accuse", [g.gameId, g.pids[1]]);
-    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[2]]), "accusation_pending");
+    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[0], "a guess"]), "cannot_accuse_self");
+    const a1 = await rpc(me, "accuse", [g.gameId, g.pids[1], "a guess"]);
+    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[2], "a guess"]), "accusation_pending");
     await rpc(g.players[1], "respond_accusation", [a1.accusation_id, false]);
-    const a2 = await rpc(me, "accuse", [g.gameId, g.pids[2]]);
+    const a2 = await rpc(me, "accuse", [g.gameId, g.pids[2], "a guess"]);
     await rpc(g.players[2], "respond_accusation", [a2.accusation_id, false]);
-    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[3]]), "no_accusations_left");
+    await expectSmError(rpc(me, "accuse", [g.gameId, g.pids[3], "a guess"]), "no_accusations_left");
   });
 
   it("only the accused can respond, and only once", async () => {
     const g = await started();
-    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1]]);
+    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1], "a guess"]);
     await expectSmError(rpc(g.players[0], "respond_accusation", [accusation_id, true]), "not_your_accusation");
     await expectSmError(rpc(g.players[2], "respond_accusation", [accusation_id, true]), "not_your_accusation");
     await rpc(g.players[1], "respond_accusation", [accusation_id, true]);
@@ -343,7 +368,7 @@ describe("accusations (party)", () => {
 
   it("concurrent confirmations reward exactly once", async () => {
     const g = await started();
-    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1]]);
+    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1], "a guess"]);
     const results = await Promise.allSettled([
       rpc(g.players[1], "respond_accusation", [accusation_id, true]),
       rpc(g.players[1], "respond_accusation", [accusation_id, true]),
@@ -357,7 +382,7 @@ describe("accusations (party)", () => {
   it("simultaneous accusations from several players are all handled safely", async () => {
     const g = await started(5);
     const results = await Promise.allSettled(
-      [0, 2, 3, 4].map((i) => rpc(g.players[i], "accuse", [g.gameId, g.pids[1]])),
+      [0, 2, 3, 4].map((i) => rpc(g.players[i], "accuse", [g.gameId, g.pids[1], "a guess"])),
     );
     expect(results.every((r) => r.status === "fulfilled")).toBe(true);
     const incoming = (await state(g.players[1], g.gameId)).incoming_accusations;
@@ -371,7 +396,7 @@ describe("accusations (party)", () => {
 
   it("an accuser can withdraw a pending accusation and gets the attempt back", async () => {
     const g = await started();
-    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1]]);
+    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1], "a guess"]);
     await rpc(g.players[0], "cancel_accusation", [accusation_id]);
     const s = await state(g.players[0], g.gameId);
     expect(s.me.accusations_left).toBe(2);
@@ -387,8 +412,8 @@ describe("game ending & wrapped", () => {
 
     const s1 = await state(lobby.players[1], lobby.gameId);
     await rpc(lobby.players[1], "complete_mission", [s1.my_mission.assignment_id]);
-    const acc = await rpc(lobby.players[2], "accuse", [lobby.gameId, pids[3]]);
-    const pending = await rpc(lobby.players[0], "accuse", [lobby.gameId, pids[2]]);
+    const acc = await rpc(lobby.players[2], "accuse", [lobby.gameId, pids[3], "a guess"]);
+    const pending = await rpc(lobby.players[0], "accuse", [lobby.gameId, pids[2], "a guess"]);
     await rpc(lobby.players[3], "respond_accusation", [acc.accusation_id, true]);
 
     await expectSmError(rpc(lobby.players[1], "end_game", [lobby.gameId]), "not_host");
@@ -491,14 +516,24 @@ describe("quick-round mode (small groups)", () => {
     const hs2 = await state(holder.user_id, g.gameId);
     await rpc(holder.user_id, "complete_mission", [hs2.my_mission.assignment_id]);
 
-    // one correct vote, one wrong vote
-    await rpc(others[0].user_id, "accuse", [g.gameId, holder.participant_id]);
-    await expectSmError(rpc(others[0].user_id, "accuse", [g.gameId, holder.participant_id]), "already_voted");
-    await rpc(others[1].user_id, "accuse", [g.gameId, others[2].participant_id]);
+    // every accusation needs a written guess
+    await expectSmError(rpc(others[0].user_id, "accuse", [g.gameId, holder.participant_id]), "invalid_guess");
+    // one right guess on the agent, one on an innocent player
+    const right = await rpc(others[0].user_id, "accuse", [g.gameId, holder.participant_id, "your mission"]);
+    await expectSmError(rpc(others[0].user_id, "accuse", [g.gameId, holder.participant_id, "again"]), "already_voted");
+    const wrong = await rpc(others[1].user_id, "accuse", [g.gameId, others[2].participant_id, "you are the agent"]);
 
-    // the accused cannot see pending votes against them
-    const peek = await asUser(holder.user_id, "select id from accusations where round_id = $1", [hs.round.id]);
-    expect(peek).toHaveLength(0);
+    // the accused sees the guess right away and has to answer it
+    const hs3 = await state(holder.user_id, g.gameId);
+    expect(hs3.incoming_accusations).toHaveLength(1);
+    expect(hs3.incoming_accusations[0].guess).toBe("your mission");
+    // an innocent player can't confirm a guess: they have no mission
+    await expectSmError(rpc(others[2].user_id, "respond_accusation", [wrong.accusation_id, true]), "no_active_mission");
+    await rpc(others[2].user_id, "respond_accusation", [wrong.accusation_id, false]);
+    await rpc(holder.user_id, "respond_accusation", [right.accusation_id, true]);
+    await expectSmError(rpc(holder.user_id, "respond_accusation", [right.accusation_id, true]), "accusation_closed");
+    const voter = await state(others[0].user_id, g.gameId);
+    expect(voter.round.my_accusation.status).toBe("correct");
 
     const voterBefore = (await state(others[0].user_id, g.gameId)).me.xp;
     await rpc(g.host, "next_round", [g.gameId]);
@@ -513,6 +548,26 @@ describe("quick-round mode (small groups)", () => {
     // after resolution everyone can see the old round's roles
     const visible = await asUser(others[1].user_id, "select role from round_roles where round_id = $1", [hs.round.id]);
     expect(visible).toHaveLength(4);
+  });
+
+  it("a wrong or unanswered guess on the agent does not catch them", async () => {
+    const g = await quickGame(3);
+    let rs = await roles(g.gameId);
+    for (let i = 0; i < 10 && !rs.some((r) => r.role === "holder"); i++) {
+      await rpc(g.host, "next_round", [g.gameId]);
+      rs = await roles(g.gameId);
+    }
+    const holder = rs.find((r) => r.role === "holder");
+    const [a, b] = rs.filter((r) => r.role !== "holder");
+    const hs = await state(holder.user_id, g.gameId);
+    await rpc(holder.user_id, "choose_round_mission", [hs.round.id, hs.round.offers[0].id]);
+    const denied = await rpc(a.user_id, "accuse", [g.gameId, holder.participant_id, "something else"]);
+    await rpc(holder.user_id, "respond_accusation", [denied.accusation_id, false]);
+    await rpc(b.user_id, "accuse", [g.gameId, holder.participant_id, "never answered"]);
+    await rpc(g.host, "next_round", [g.gameId]);
+    const s = await state(a.user_id, g.gameId);
+    expect(s.last_round.outcome.caught).toBe(false);
+    expect(JSON.stringify(s.last_round.outcome.lines)).toContain("never answered");
   });
 
   it("an uncaught holder scores the mission XP", async () => {

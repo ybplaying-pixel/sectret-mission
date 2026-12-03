@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call, ensureSession, supabase } from "@/lib/supabase";
+import { tr } from "@/lib/i18n";
 import type { GameState } from "@/lib/types";
 
 const REALTIME_DISABLED = process.env.NEXT_PUBLIC_DISABLE_REALTIME === "1";
@@ -33,7 +34,7 @@ export function useGameState(gameId: string) {
       setState(s);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load the game.");
+      setError(e instanceof Error ? e.message : tr("Could not load the game."));
     } finally {
       inflight.current = false;
       if (queued.current) {
@@ -51,7 +52,7 @@ export function useGameState(gameId: string) {
       try {
         await ensureSession();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not connect.");
+        setError(e instanceof Error ? e.message : tr("Could not connect."));
         return;
       }
       if (cancelled) return;

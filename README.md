@@ -28,7 +28,7 @@ scripts            lokale testomgeving en end-to-end test
 1. Maak een gratis project op [supabase.com](https://supabase.com).
 2. Ga naar **Authentication → Sign In / Providers** en zet **Allow anonymous sign-ins** aan. Spelers hoeven dan geen account te maken; hun telefoon onthoudt wie ze zijn.
 3. Zet de database klaar. Kies één manier:
-   - **Via de SQL Editor (zonder installatie):** open in Supabase de **SQL Editor** en voer de vier bestanden uit `supabase/migrations/` één voor één uit, in volgorde van de bestandsnaam.
+   - **Via de SQL Editor (zonder installatie):** open in Supabase de **SQL Editor** en voer de bestanden uit `supabase/migrations/` één voor één uit, in volgorde van de bestandsnaam. Bestaat je project al? Voer dan alleen de nieuwe bestanden uit (bijvoorbeeld `20261203000001_accusation_guess.sql`).
    - **Via de Supabase CLI:** `npx supabase login`, `npx supabase link --project-ref <jouw-project-ref>`, daarna `npx supabase db push`.
 4. Kopieer onder **Project Settings → API** de *Project URL* en de *anon public key*.
 
@@ -70,18 +70,18 @@ Lokale testdatabase (voor ontwikkelaars, zonder Docker): `scripts/local-db-reset
 **Party mode**
 - Iedereen (ook de host) krijgt één missie bij de start, nooit dezelfde als een ander.
 - *Missies per speler* bepaalt hoeveel missies je die avond maximaal kunt afronden of kwijtraken. Na een geslaagde missie krijg je de volgende, tot je limiet bereikt is.
-- Twee beschuldigingen per spel. Zeg hardop wat je denkt dat iemands missie is en beschuldig in de app; de beschuldigde bevestigt eerlijk of je gelijk hebt. Goed geraden: +75 XP en jij ziet hun missie; zij krijgen een nieuwe (als dat aanstaat). Fout: poging weg, geheim blijft geheim.
+- Twee beschuldigingen per spel. Bij een beschuldiging typ je wat je denkt dat iemands missie is; de beschuldigde leest je gok en bevestigt eerlijk met ja of nee. Goed geraden: +75 XP en jij ziet hun missie; zij krijgen een nieuwe (als dat aanstaat). Fout: poging weg, geheim blijft geheim.
 - Duo-missies (vanaf 4 spelers): twee gekoppelde missies, partners weten het niet. Lukt het beiden, dan krijgen ze allebei bonus-XP. De koppeling wordt pas in de Wrapped onthuld.
 - Buiten testmodus kun je een missie pas na een minuut als voltooid markeren, tegen per ongeluk tikken en valsspelen.
 
 **Quick rounds**
 - Elke ronde: ~80% kans op een agent (kiest zelf een makkelijke of moeilijke missie), ~30% kans op een afleider die verdacht moet doen, en soms niemand.
-- Iedereen mag per ronde één persoon beschuldigen; stemmen blijven geheim tot de ronde voorbij is.
+- Iedereen mag per ronde één persoon beschuldigen, met een getypte gok van diens missie. De beschuldigde ziet de gok meteen en antwoordt eerlijk met ja of nee. Alleen een bevestigde gok op de agent telt als betrapt; een onbeantwoorde beschuldiging vervalt aan het eind van de ronde.
 - Uitslag per ronde: betrapte agent drinkt 4 slokken, ontsnapte agent laat de rest 2 slokken drinken en scoort XP, foute beschuldiging kost 2 slokken, wie de afleider beschuldigt geeft die 2 slokken om uit te delen. Drinkregels kunnen uit.
 
 ## Bekende beperkingen
 
 - Realtime is in de lokale testomgeving niet nagebootst; de app valt dan automatisch terug op elke 2,5 seconden verversen. Op Supabase werkt Realtime gewoon (de migratie zet de juiste tabel in de publicatie).
 - Spelers zijn anoniem per apparaat/browser. Wie zijn browsergegevens wist of van telefoon wisselt, is een nieuwe speler (een lopend spel opnieuw joinen kan alleen in de lobby).
-- De interface is Engelstalig. Vertalen kan later met een i18n-bibliotheek.
+- De interface is er in het Nederlands en Engels (`src/lib/i18n.ts`, teksten in `i18n-nl.ts`). De taal volgt de telefoon en is te wisselen met de NL/EN-knop. Missies staan in het Engels in de database; de Nederlandse teksten van de startset staan in `src/lib/missions-nl.ts`. Missies die je later via het beheerscherm toevoegt, verschijnen in het Engels tot je ze daar toevoegt.
 - Levels, titels en badges zijn er (profielpagina); seizoenen en groepsranglijsten zijn voorbereid in het datamodel maar nog niet gebouwd.

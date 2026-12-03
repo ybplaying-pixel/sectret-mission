@@ -105,9 +105,11 @@ async function enableTestMode(host, extra) {
   await players.Tim.getByRole("tab", { name: "Accuse" }).click();
   await players.Tim.getByRole("button", { name: /Accuse someone/ }).click();
   await players.Tim.getByRole("dialog").getByRole("button", { name: "Lisa" }).click();
+  await players.Tim.getByRole("dialog").locator("textarea").fill("I think you have to make someone laugh");
   await shot(players.Tim, "07-accuse-sheet");
   await players.Tim.getByRole("button", { name: "Accuse Lisa" }).click();
   await players.Lisa.getByText("Tim is accusing you", { exact: true }).waitFor({ timeout: 15000 });
+  await players.Lisa.getByText("“I think you have to make someone laugh”").first().waitFor({ timeout: 15000 });
   await shot(players.Lisa, "08-accused");
   await players.Lisa.getByRole("button", { name: "They got me" }).click();
   await players.Tim.getByText("You caught Lisa").waitFor({ timeout: 15000 });
@@ -123,6 +125,7 @@ async function enableTestMode(host, extra) {
   await players.Jesse.getByRole("tab", { name: "Accuse" }).click();
   await players.Jesse.getByRole("button", { name: /Accuse someone/ }).click();
   await players.Jesse.getByRole("dialog").getByRole("button", { name: "Noor" }).click();
+  await players.Jesse.getByRole("dialog").locator("textarea").fill("Hum a song three times");
   await players.Jesse.getByRole("button", { name: "Accuse Noor" }).click();
   await noor.getByText("Jesse is accusing you", { exact: true }).waitFor({ timeout: 15000 });
   await noor.getByRole("button", { name: "Wrong guess" }).click();
@@ -205,11 +208,18 @@ async function enableTestMode(host, extra) {
   const [, bPage] = others[1];
   await aPage.getByRole("button", { name: /Accuse someone/ }).click();
   await aPage.getByRole("dialog").getByRole("button", { name: holderName }).click();
+  await aPage.getByRole("dialog").locator("textarea").fill("I know your mission");
   await aPage.getByRole("button", { name: `Accuse ${holderName}` }).click();
   await aPage.getByText(`You accused ${holderName}`).waitFor();
+  // the agent reads the guess and admits it
+  await agent.getByText("“I know your mission”").waitFor({ timeout: 15000 });
+  await agent.getByRole("button", { name: "They got me" }).click();
+  await aPage.getByText(/admitted it/).first().waitFor({ timeout: 15000 });
   await bPage.getByRole("button", { name: /Accuse someone/ }).click();
   await bPage.getByRole("dialog").getByRole("button", { name: aName }).click();
+  await bPage.getByRole("dialog").locator("textarea").fill("You are the agent");
   await bPage.getByRole("button", { name: `Accuse ${aName}` }).click();
+  await aPage.getByRole("button", { name: "Wrong guess" }).click();
 
   await host.getByRole("button", { name: "End round now" }).click();
   for (const p of Object.values(players)) await p.getByText(/Round \d+ result/).first().waitFor({ timeout: 15000 });

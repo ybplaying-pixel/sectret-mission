@@ -8,6 +8,7 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode,
 } from "react";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 
 /* ------------------------------------------------------------------ Button */
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "success";
@@ -81,11 +82,12 @@ export function Badge({
   );
 }
 
-export function Spinner({ label = "Loading" }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-fog" role="status">
       <Loader2 className="size-7 animate-spin text-volt" aria-hidden />
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{label ?? t("Loading")}</span>
     </div>
   );
 }
@@ -133,14 +135,15 @@ export function Toggle({
 export function Stepper({
   label, value, min, max, onChange, suffix,
 }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; suffix?: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <span className="font-semibold">{label}</span>
       <div className="flex items-center gap-2">
-        <button type="button" aria-label={`Decrease ${label}`} onClick={() => onChange(Math.max(min, value - 1))}
+        <button type="button" aria-label={t("Decrease {label}", { label })} onClick={() => onChange(Math.max(min, value - 1))}
           className="size-10 rounded-xl bg-deck-2 text-lg ring-1 ring-seam disabled:opacity-40" disabled={value <= min}>−</button>
         <span className="w-16 text-center font-display text-lg tabular-nums">{value}{suffix}</span>
-        <button type="button" aria-label={`Increase ${label}`} onClick={() => onChange(Math.min(max, value + 1))}
+        <button type="button" aria-label={t("Increase {label}", { label })} onClick={() => onChange(Math.min(max, value + 1))}
           className="size-10 rounded-xl bg-deck-2 text-lg ring-1 ring-seam disabled:opacity-40" disabled={value >= max}>+</button>
       </div>
     </div>
@@ -151,6 +154,7 @@ export function Stepper({
 export function Sheet({
   open, onClose, title, children,
 }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -168,7 +172,7 @@ export function Sheet({
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
           <motion.button
-            aria-label="Close"
+            aria-label={t("Close")}
             className="absolute inset-0 bg-ink/80 backdrop-blur-sm"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
@@ -180,7 +184,7 @@ export function Sheet({
           >
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="font-display text-lg font-semibold">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-xl text-fog hover:bg-deck-2 hover:text-text">
+              <button onClick={onClose} aria-label={t("Close")} className="grid size-10 place-items-center rounded-xl text-fog hover:bg-deck-2 hover:text-text">
                 <X className="size-5" />
               </button>
             </div>

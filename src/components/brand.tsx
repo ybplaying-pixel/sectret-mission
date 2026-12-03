@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 export function Mark({ size = 36 }: { size?: number }) {
   // A sealed envelope with an eye-shaped seal: the game's whole idea in one glyph.
@@ -38,7 +39,10 @@ export function Shell({
     <div className={cn("safe-top mx-auto flex min-h-dvh w-full flex-col px-4", wide ? "max-w-3xl" : "max-w-lg", className)}>
       <header className="flex h-14 items-center justify-between gap-3">
         <Wordmark compact={compact} />
-        {header}
+        <div className="flex items-center gap-3">
+          {header}
+          <LanguageSwitch />
+        </div>
       </header>
       <main className="flex flex-1 flex-col pb-8">{children}</main>
     </div>
