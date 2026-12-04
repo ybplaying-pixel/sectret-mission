@@ -103,7 +103,7 @@ function buildSlides(w: Wrapped, { t, mission, title }: I18n): Slide[] {
               <li key={i} className="rounded-2xl bg-white/8 p-4 ring-1 ring-white/10">
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold">{mission(m).title}{m.round ? <span className="font-normal text-white/60"> ({t("round {n}", { n: m.round })})</span> : null}</p>
-                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", STATUS[m.status].cls)}>{t(STATUS[m.status].label)}</span>
+                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", STATUS[m.status].cls)}>{m.twist === "bait" ? t("Bait") : m.twist === "suspect" ? t("Suspect") : t(STATUS[m.status].label)}</span>
                 </div>
                 <p className="mt-1 text-sm text-white/75">{mission(m).description}</p>
                 {m.duo_partner && <p className="mt-2 text-sm font-semibold text-amber">{t("Secretly linked with {name}", { name: m.duo_partner })}</p>}
@@ -173,7 +173,8 @@ function buildSlides(w: Wrapped, { t, mission, title }: I18n): Slide[] {
               <li key={i} className="flex items-start gap-3">
                 <span className={cn("mt-2 size-2.5 shrink-0 rounded-full", a.status === "correct" ? "bg-mint" : a.hit_decoy ? "bg-amber" : "bg-flare")} />
                 <span className="text-white/90">
-                  {t(a.status === "correct" ? "{accuser} accused {accused}, and was right."
+                  {t(a.fooled ? "{accuser} accused {accused}, and fell into the trap."
+                    : a.status === "correct" ? "{accuser} accused {accused}, and was right."
                     : a.hit_decoy ? "{accuser} accused {accused}, who was the decoy." : "{accuser} accused {accused}, and was wrong.",
                   { accuser: a.accuser, accused: a.accused })}
                   {a.guess && <span className="block text-sm text-white/60">“{a.guess}”</span>}

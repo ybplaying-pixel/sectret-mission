@@ -175,7 +175,11 @@ describe("secrecy", () => {
         where a.game_id = $1 and a.participant_id <> $2`,
       [lobby.gameId, spyP],
     );
-    for (const o of others) expect(json).not.toContain(o.title);
+    // (both halves of some duo pairs share a title, so the caller's own title may repeat)
+    const own = s.my_mission?.title;
+    for (const o of others) if (o.title !== own) expect(json).not.toContain(o.title);
+    await expectDenied(asUser(spy, "select twist from mission_assignments"));
+    await expectDenied(asUser(spy, "select fooled from accusations"));
     expect(s.participants.filter((p: any) => !p.is_me).every((p: any) => p.xp === null)).toBe(true);
   });
 
@@ -191,6 +195,8 @@ describe("secrecy", () => {
     await expectDenied(asUser(u, "select public._award($1, $2, 999, 'mission_completed', gen_random_uuid())", [lobby.gameId, p]));
     await expectDenied(asUser(u, "select public._assign($1, $2, gen_random_uuid(), 'start')", [lobby.gameId, p]));
     await expectDenied(asUser(u, "update profiles set is_admin = true"));
+    await expectDenied(asUser(u, "select public._unaward($1, $2, 1, 'trap_reversal', gen_random_uuid())", [lobby.gameId, p]));
+    await expectDenied(asUser(u, "select public._suspect_mission()"));
   });
 
   it("anonymous (signed-out) requests get nothing", async () => {
@@ -265,7 +271,7 @@ describe("missions & XP", () => {
     const users = await q("select id, user_id from game_participants where id in ($1, $2)", [link.participant_a_id, link.participant_b_id]);
     for (const u of users) {
       const s = await state(u.user_id, lobby.gameId);
-      expect(JSON.stringify(s)).not.toMatch(/duo_link|partner/);
+      expect(JSON.stringify(s)).not.toMatch(/duo_link|duo_partner|participant_[ab]_id/);
       await rpc(u.user_id, "complete_mission", [s.my_mission.assignment_id]);
     }
     const bonus = await q("select count(*)::int as n from xp_transactions where reason = 'duo_bonus' and game_id = $1", [lobby.gameId]);
@@ -598,5 +604,105 @@ describe("quick-round mode (small groups)", () => {
     const w = await rpc(g.players[1], "get_wrapped", [g.gameId]);
     expect(w.rounds.length).toBe(1);
     expect(w.game.mode).toBe("quick");
+  });
+});
+
+describe("mission pools and traps (party)", () => {
+  async function party(n: number, settings: Record<string, unknown> = {}) {
+    const lobby = await makeLobby(n, { settings: { ...TEST, duo_enabled: false, ...settings } });
+    await rpc(lobby.host, "start_game", [lobby.gameId]);
+    const pids = await Promise.all(lobby.players.map((u) => participantId(lobby.gameId, u)));
+    return { ...lobby, pids };
+  }
+  async function assignmentOf(pid: string) {
+    return (await q("select * from mission_assignments where participant_id = $1 and status = 'active'", [pid]))[0];
+  }
+
+  it("party mode only hands out party missions", async () => {
+    const g = await party(8);
+    const bad = await q(
+      `select m.title from mission_assignments a join missions m on m.id = a.mission_id
+        where a.game_id = $1 and a.twist is distinct from 'suspect' and not m.for_party`, [g.gameId]);
+    expect(bad).toEqual([]);
+  });
+
+  it("never sets traps with fewer than 5 players", async () => {
+    for (let i = 0; i < 6; i++) {
+      const g = await party(4);
+      expect(await q("select id from mission_assignments where game_id = $1 and twist is not null", [g.gameId])).toEqual([]);
+    }
+  });
+
+  it("at most one bait and one suspect per game", async () => {
+    for (let i = 0; i < 6; i++) {
+      const g = await party(6);
+      const r = await q("select twist, count(*)::int as n from mission_assignments where game_id = $1 and twist is not null group by twist", [g.gameId]);
+      for (const row of r) expect(row.n).toBe(1);
+    }
+  });
+
+  it("bait: scores when caught; the accuser's XP is taken back at the end", async () => {
+    const g = await party(5);
+    const [accuser, bait] = [g.players[0], g.players[1]];
+    await q("update mission_assignments set twist = null where game_id = $1", [g.gameId]);
+    const a = await assignmentOf(g.pids[1]);
+    await q("update mission_assignments set twist = 'bait' where id = $1", [a.id]);
+
+    // the bait can't simply tick it off, and sees it is a bait mission
+    const bs = await state(bait, g.gameId);
+    expect(bs.my_mission.twist).toBe("bait");
+    await expectSmError(rpc(bait, "complete_mission", [a.id]), "trap_mission");
+    // others can't see the twist
+    expect(JSON.stringify(await state(accuser, g.gameId))).not.toContain("bait");
+
+    const { accusation_id } = await rpc(accuser, "accuse", [g.gameId, g.pids[1], "the cover mission"]);
+    await rpc(bait, "respond_accusation", [accusation_id, true]);
+
+    const as = await state(accuser, g.gameId);
+    expect(as.my_accusations[0].status).toBe("correct");
+    expect(as.me.xp).toBe(75); // looks like a real catch for now
+    const after = await state(bait, g.gameId);
+    expect(after.me.xp).toBe(150);
+    expect(after.my_mission?.twist ?? null).toBeNull(); // a fresh, normal mission
+
+    await rpc(g.host, "end_game", [g.gameId]);
+    const w = await rpc(accuser, "get_wrapped", [g.gameId]);
+    expect(w.players.find((p: any) => p.name === "Host").xp).toBe(0);
+    expect(w.accusations[0].fooled).toBe(true);
+    expect(w.players.find((p: any) => p.name === "Player 1").missions[0].twist).toBe("bait");
+  });
+
+  it("bait: a wrong guess is just a wrong guess", async () => {
+    const g = await party(5);
+    await q("update mission_assignments set twist = null where game_id = $1", [g.gameId]);
+    const a = await assignmentOf(g.pids[1]);
+    await q("update mission_assignments set twist = 'bait' where id = $1", [a.id]);
+    const { accusation_id } = await rpc(g.players[0], "accuse", [g.gameId, g.pids[1], "something else"]);
+    await rpc(g.players[1], "respond_accusation", [accusation_id, false]);
+    expect((await state(g.players[1], g.gameId)).me.xp).toBe(0);
+    expect((await assignmentOf(g.pids[1])).id).toBe(a.id);
+  });
+
+  it("suspect: scores on any accusation, whatever they answer", async () => {
+    const g = await party(5);
+    // start_game may already have made someone the suspect; otherwise make player 2 it
+    const existing = await q(
+      "select participant_id from mission_assignments where game_id = $1 and mission_id = public._suspect_mission()", [g.gameId]);
+    await q("update mission_assignments set twist = null where game_id = $1", [g.gameId]);
+    const sp = existing[0]?.participant_id ?? g.pids[2];
+    const si = g.pids.indexOf(sp);
+    const a = await assignmentOf(sp);
+    await q("update mission_assignments set twist = 'suspect', mission_id = public._suspect_mission() where id = $1", [a.id]);
+    const suspect = g.players[si];
+    const accuser = g.players[si === 0 ? 1 : 0];
+    const s = await state(suspect, g.gameId);
+    expect(s.my_mission.twist).toBe("suspect");
+
+    const { accusation_id } = await rpc(accuser, "accuse", [g.gameId, sp, "I think you're up to something"]);
+    await rpc(suspect, "respond_accusation", [accusation_id, true]);
+    const as = await state(accuser, g.gameId);
+    expect(as.my_accusations[0].status).toBe("incorrect");
+    expect(as.me.xp).toBe(0);
+    expect((await state(suspect, g.gameId)).me.xp).toBe(150);
   });
 });

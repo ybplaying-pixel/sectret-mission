@@ -145,6 +145,13 @@ function describe(e: LogEvent, t: T, title: (x: string | null | undefined) => st
     case "accusation_correct": return { text: t("You caught {name}: “{title}” (+{xp} XP)", { name: p.target, title: ti, xp: p.xp }), icon: CheckCircle2, tone: "text-mint" };
     case "accusation_incorrect": return { text: t("{name} wasn't up to what you thought", { name: p.target }), icon: XCircle, tone: "text-fog" };
     case "mission_discovered": return { text: t("{by} discovered “{title}”", { by: p.by, title: ti }), icon: XCircle, tone: "text-flare" };
+    case "trap_sprung":
+      return {
+        text: p.twist === "bait"
+          ? t("{by} fell for your bait (+{xp} XP)", { by: p.by, xp: p.xp })
+          : t("{by} accused you: the suspect wins (+{xp} XP)", { by: p.by, xp: p.xp }),
+        icon: Sparkles, tone: "text-mint",
+      };
     case "accusation_survived": return { text: t("You survived {by}'s accusation", { by: p.by }), icon: CheckCircle2, tone: "text-mint" };
     default: return null;
   }

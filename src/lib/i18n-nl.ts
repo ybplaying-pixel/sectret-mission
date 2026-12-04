@@ -304,6 +304,19 @@ export const NL: Record<string, string> = {
   "Admit that {by} guessed your mission? You'll be caught when the round ends.": "Toegeven dat {by} je missie raadde? Dan ben je betrapt als de ronde eindigt.",
   "{name} never answered {by}'s accusation.": "{name} heeft nooit gereageerd op de beschuldiging van {by}.",
 
+  "Bait mission": "Nepmissie",
+  "You're the suspect": "Jij bent de verdachte",
+  "This mission is a trap. Don't really do it: make others think you're doing it. When someone accuses you with this mission, answer “They got me”: then you score and they fell for it.":
+    "Deze missie is een val. Voer hem niet echt uit: laat anderen denken dat je ermee bezig bent. Beschuldigt iemand je met deze missie, antwoord dan “Betrapt”: dan scoor jij en is diegene erin getrapt.",
+  "You have no mission. Act suspicious so someone accuses you. Whatever they guess, the moment they accuse you, you score.":
+    "Je hebt geen missie. Doe verdacht zodat iemand je beschuldigt. Wat diegene ook gokt: zodra je beschuldigd wordt, scoor jij.",
+  "This one completes itself as soon as someone takes the bait.": "Deze voltooit zichzelf zodra iemand in de val trapt.",
+  "{by} fell for your bait (+{xp} XP)": "{by} trapte in je val (+{xp} XP)",
+  "{by} accused you: the suspect wins (+{xp} XP)": "{by} beschuldigde je: de verdachte wint (+{xp} XP)",
+  "Bait": "Nepmissie",
+  "Suspect": "Verdachte",
+  "{accuser} accused {accused}, and fell into the trap.": "{accuser} beschuldigde {accused}, en trapte in de val.",
+
   // game over
   "Game over": "Spel voorbij",
   "Every secret from {title} is about to come out.": "Elk geheim van {title} komt nu uit.",

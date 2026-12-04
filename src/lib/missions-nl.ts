@@ -3,8 +3,8 @@
  * Missions added later in the admin screen show in English until added here.
  */
 export const MISSIONS_NL: Record<string, { title: string; description: string }> = {
-  "The Echo": { title: "De echo", description: "Laat twee verschillende mensen binnen hetzelfde uur een zin die jij zei woord voor woord herhalen." },
-  "Fake Expert": { title: "Nep-expert", description: "Overtuig minstens één persoon dat je een verrassend gedetailleerde hobby hebt die je niet hebt. Diegene moet je er een vervolgvraag over stellen." },
+  "The Echo": { title: "De echo", description: "Laat iemand deze ronde een zin die jij zei woord voor woord herhalen." },
+  "Fake Expert": { title: "Nep-expert", description: "Doe de hele avond alsof je een verrassend gedetailleerde hobby hebt die je niet hebt, en houd het vol bij de hele groep. Niemand mag doorhebben dat het verzonnen is." },
   "Seat Swap": { title: "Stoelenruil", description: "Zorg dat iemand met je van plek ruilt zonder dat je het direct vraagt." },
   "The Toastmaster": { title: "De toastmaster", description: "Laat de hele groep tegelijk het glas heffen, zonder dat jij degene bent die de toost voorstelt." },
   "Secret Handshake": { title: "Geheime handdruk", description: "Leer iemand een handdruk die je zelf hebt \"bedacht\" en laat diegene hem gebruiken bij een derde persoon." },
@@ -38,7 +38,7 @@ export const MISSIONS_NL: Record<string, { title: string; description: string }>
   "Tour Guide": { title: "Reisgids", description: "Geef iemand een ongevraagde \"rondleiding\" door de ruimte, met minstens drie verzonnen feitjes." },
   "Opposite Day": { title: "Omgekeerde dag", description: "Ben het oneens met de volgende drie meningen die je hoort, beleefd en overtuigend." },
   "Name Drop": { title: "Namen noemen", description: "Noem binnen een kwartier de naam van elke speler minstens één keer." },
-  "High Five Streak": { title: "High-five-reeks", description: "Krijg vijf high fives van minstens drie verschillende mensen." },
+  "High Five Streak": { title: "High-five-reeks", description: "Krijg vijf high fives van minstens twee verschillende mensen." },
   "The Poet": { title: "De dichter", description: "Draag een gedicht van vier regels voor dat je over iemand in de ruimte schreef, en krijg een reactie." },
   "Glass Half Full": { title: "Halfvol glas", description: "Schenk bij drie mensen het glas bij zonder er een show van te maken." },
   "The Pause": { title: "De pauze", description: "Stop midden in een zin en laat iemand hem voor je afmaken, twee keer." },
@@ -52,7 +52,7 @@ export const MISSIONS_NL: Record<string, { title: string; description: string }>
   "Unanimous": { title: "Unaniem", description: "Laat iedereen het hardop over één ding eens worden (waar we de volgende keer eten, beste film ooit, ...)." },
   "Personal Hype": { title: "Persoonlijke hype", description: "Hemel iemand zo op dat diegene zichtbaar bloost of moet lachen." },
   "The Riddle": { title: "Het raadsel", description: "Stel een raadsel en laat iemand het oplossen (of opgeven)." },
-  "Plot Twist": { title: "Plotwending", description: "Vertel een verhaal dat waar klinkt en eindig met een overduidelijk absurde wending. Iemand moet het eerste deel geloven." },
+  "Plot Twist": { title: "Plotwending", description: "Vertel een verhaal dat waar klinkt maar eindigt met een absurde wending, en blijf volhouden dat het echt gebeurd is tot iemand je gelooft." },
   "Volume Control": { title: "Volumeknop", description: "Laat de groep minstens dertig seconden fluisteren." },
   "The Thumb War": { title: "Duimworstelen", description: "Daag iemand uit voor duimworstelen en speel het." },
   "Theme Song": { title: "Herkenningsmelodie", description: "Laat iemand de tune van een tv-programma neuriën of zingen." },
@@ -87,6 +87,8 @@ export const MISSIONS_NL: Record<string, { title: string; description: string }>
   "Opinion Flip": { title: "Omgedraaide mening", description: "Laat iemand tijdens de ronde van mening veranderen over iets." },
   "Guess Who": { title: "Raad wie", description: "Laat iemand een bekend persoon imiteren." },
   "High Five": { title: "High five", description: "Laat twee spelers elkaar een high five geven." },
+  "Plant the Word": { title: "Woordplanter", description: "Laat iemand deze ronde het woord \"vuurtoren\" zeggen." },
+  "The Suspect": { title: "De verdachte", description: "Je hebt geen echte missie. Doe net verdacht genoeg dat iemand je beschuldigt. Zodra iemand dat doet, scoor jij." },
   // duo missions
   "Word Planter": { title: "Woordplanter", description: "Laat iemand in een gesprek het woord \"vuurtoren\" zeggen." },
   "Lighthouse Keeper": { title: "Vuurtorenwachter", description: "Zeg vanavond minstens drie keer op een natuurlijke manier het woord \"vuurtoren\"." },
@@ -104,6 +106,7 @@ export const MISSIONS_NL: Record<string, { title: string; description: string }>
   "Question Master": { title: "Vragenmeester", description: "Stel de groep vanavond twee \"wat zou je liever\"-vragen." },
   "The Fan": { title: "De fan", description: "Laat iemand je een serie aanraden." },
   "The Critic": { title: "De criticus", description: "Raad vanavond minstens drie mensen een serie aan." },
+  "Secret Swap": { title: "Geheime ruil", description: "Ergens in deze groep zit je geheime partner. Ruil vanavond ongemerkt een voorwerp met diegene." },
   // duo pair names (shown in the reveal)
   "The Lighthouse": { title: "De vuurtoren", description: "" },
   "High Five Highway": { title: "High-five-snelweg", description: "" },

@@ -80,6 +80,8 @@ export interface MyMission {
   source: "start" | "completion" | "discovery" | "round";
   sequence: number;
   can_complete_at: string;
+  /** Party-mode trap: bait (wants to be caught on this mission) or suspect (no real mission). */
+  twist: "bait" | "suspect" | null;
 }
 
 export interface Offer {
@@ -170,6 +172,7 @@ export interface WrappedMission {
   round: number | null;
   seconds: number | null;
   duo_partner: string | null;
+  twist: "bait" | "suspect" | null;
 }
 
 export interface WrappedPlayer {
@@ -192,7 +195,7 @@ export interface Wrapped {
   game: { id: string; title: string; code: string; mode: GameMode; started_at: string; ended_at: string; drinks_enabled: boolean };
   players: WrappedPlayer[];
   duos: { title: string; bonus_awarded: boolean; a: { name: string; mission: string }; b: { name: string; mission: string } }[];
-  accusations: { accuser: string; accused: string; status: "correct" | "incorrect"; guess: string | null; hit_decoy: boolean; created_at: string; round: number | null }[];
+  accusations: { accuser: string; accused: string; status: "correct" | "incorrect"; guess: string | null; fooled: boolean; hit_decoy: boolean; created_at: string; round: number | null }[];
   rounds: { number: number; outcome: RoundOutcome }[];
   totals: {
     missions_completed: number;

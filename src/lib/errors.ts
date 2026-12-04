@@ -45,6 +45,7 @@ const MESSAGES: Record<string, string> = {
   game_not_ended: "The reveal unlocks when the game ends.",
   not_admin: "Only mission admins can open this page.",
   invalid_pair: "Pick two different missions for a duo pair.",
+  trap_mission: "This mission completes itself as soon as someone takes the bait.",
   invalid_guess: "Write down what you think their mission is (up to 200 characters).",
 };
 

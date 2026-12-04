@@ -19,6 +19,7 @@ interface AdminMission {
   xp_reward: number;
   is_active: boolean;
   is_quick: boolean;
+  for_party: boolean;
   instructions: string | null;
   completion_criteria: string | null;
 }
@@ -26,7 +27,7 @@ interface Pair { id: string; title: string; mission_a_id: string; mission_b_id: 
 
 const EMPTY: AdminMission = {
   title: "", description: "", difficulty: "medium", category: "social", mission_type: "solo",
-  xp_reward: 100, is_active: true, is_quick: false, instructions: "", completion_criteria: "",
+  xp_reward: 100, is_active: true, is_quick: false, for_party: true, instructions: "", completion_criteria: "",
 };
 
 export default function AdminPage() {
@@ -145,6 +146,7 @@ export default function AdminPage() {
                 <DifficultyBadge d={m.difficulty} />
                 <Badge>{CATEGORY_LABEL[m.category]}</Badge>
                 {m.mission_type === "duo" && <Badge tone="amber">Duo</Badge>}
+                {m.for_party && <Badge>Party</Badge>}
                 {m.is_quick && <Badge tone="pulse">Quick</Badge>}
                 {!m.is_active && <Badge tone="flare">Inactive</Badge>}
                 <span className="ml-auto text-sm text-fog tabular-nums">{m.xp_reward} XP</span>
@@ -200,6 +202,7 @@ export default function AdminPage() {
               <input className={input} value={edit.completion_criteria ?? ""} onChange={(e) => setEdit({ ...edit, completion_criteria: e.target.value })} /></label>
             <div className="divide-y divide-seam">
               <Toggle label="Active" description="Inactive missions are never handed out." checked={edit.is_active} onChange={(v) => setEdit({ ...edit, is_active: v })} />
+              <Toggle label="Party mode" description="Fits a game that runs all evening." checked={edit.for_party} onChange={(v) => setEdit({ ...edit, for_party: v })} />
               <Toggle label="Quick rounds" description="Short enough for a 5 to 10 minute round." checked={edit.is_quick} onChange={(v) => setEdit({ ...edit, is_quick: v })} />
             </div>
             <div className="rounded-2xl bg-ink/60 p-4 ring-1 ring-seam">

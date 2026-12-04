@@ -97,6 +97,18 @@ export function PartyPlay({ game }: { game: GameHook }) {
             <motion.div key={m.assignment_id} initial={{ rotateX: 70, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }}
               transition={{ type: "spring", damping: 18 }} style={{ transformPerspective: 900 }}>
               <MissionSeal>
+                {m.twist && (
+                  <div className="mb-4 rounded-2xl bg-amber/15 p-3 ring-1 ring-amber/40">
+                    <p className="font-display font-semibold text-amber">
+                      {m.twist === "bait" ? t("Bait mission") : t("You're the suspect")}
+                    </p>
+                    <p className="mt-1 text-sm text-text/90">
+                      {m.twist === "bait"
+                        ? t("This mission is a trap. Don't really do it: make others think you're doing it. When someone accuses you with this mission, answer “They got me”: then you score and they fell for it.")
+                        : t("You have no mission. Act suspicious so someone accuses you. Whatever they guess, the moment they accuse you, you score.")}
+                    </p>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <DifficultyBadge d={m.difficulty} />
                   <Badge>{t(CATEGORY_LABEL[m.category])}</Badge>
@@ -111,16 +123,22 @@ export function PartyPlay({ game }: { game: GameHook }) {
                   </p>
                 )}
               </MissionSeal>
-              <Button className="mt-4 w-full" variant="success"
-                disabled={canCompleteIn > 0}
-                onClick={() => setConfirmDone(true)}>
-                {canCompleteIn > 0
-                  ? <><Clock className="size-4" aria-hidden /> {t("Available in {time}", { time: formatDuration(canCompleteIn) })}</>
-                  : <><CheckCircle2 className="size-5" aria-hidden /> {t("I completed my mission")}</>}
-              </Button>
-              <p className="mt-2 text-center text-sm text-fog">
-                {m.source === "discovery" ? t("Fresh mission after being caught. Stay sharp.") : t("Act normal. Nobody should notice a thing.")}
-              </p>
+              {m.twist ? (
+                <p className="mt-4 text-center text-sm text-fog">{t("This one completes itself as soon as someone takes the bait.")}</p>
+              ) : (
+                <>
+                  <Button className="mt-4 w-full" variant="success"
+                    disabled={canCompleteIn > 0}
+                    onClick={() => setConfirmDone(true)}>
+                    {canCompleteIn > 0
+                      ? <><Clock className="size-4" aria-hidden /> {t("Available in {time}", { time: formatDuration(canCompleteIn) })}</>
+                      : <><CheckCircle2 className="size-5" aria-hidden /> {t("I completed my mission")}</>}
+                  </Button>
+                  <p className="mt-2 text-center text-sm text-fog">
+                    {m.source === "discovery" ? t("Fresh mission after being caught. Stay sharp.") : t("Act normal. Nobody should notice a thing.")}
+                  </p>
+                </>
+              )}
             </motion.div>
           ) : (
             <Panel className="text-center">
